@@ -18,7 +18,14 @@ mod tests {
     }
 
     #[test]
+    fn should_accept_minimum_length() {
+        assert!(is_valid_length(8));
+    }
+
+    #[test]
     fn should_reject_invalid_length() {
+        assert!(!is_valid_length(0));
         assert!(!is_valid_length(6));
+        assert!(!is_valid_length(7));
     }
 }
