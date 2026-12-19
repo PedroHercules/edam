@@ -1,3 +1,6 @@
+use you_shall_not_pass::generator;
+
 fn main() {
-    println!("Hello, world!");
+    generator::is_valid_length(8);
+    generator::generate();
 }
