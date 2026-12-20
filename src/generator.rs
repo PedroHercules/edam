@@ -1,3 +1,7 @@
+const RED: &str = "\x1b[1;91m";
+const CYAN: &str = "\x1b[1;36m";
+const RESET: &str = "\x1b[0m";
+
 const MIN_PASS_LENGTH: usize = 8;
 const MAX_PASS_LENGTH: usize = 16;
 
@@ -16,10 +20,24 @@ pub struct PasswordOptions {
 
 pub fn generate(options: &PasswordOptions) {
     if !is_valid_length(options.length) {
-        eprintln!("YOU SHALL NOT PASS");
+        eprintln!();
+        eprintln!("{RED}  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}");
+        eprintln!();
+        eprintln!("{RED}           YOU SHALL NOT PASS!{RESET}");
+        eprintln!();
+        eprintln!("{RED}  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}");
+        eprintln!();
+
         eprintln!(
-            "Password length must be between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters."
+            "  {RED}error:{RESET} invalid password length '{}'",
+            options.length
         );
+
+        eprintln!(
+            "   {CYAN}help:{RESET} expected between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters"
+        );
+
+        eprintln!();
         return;
     }
     println!("Genereting password with {} bits", options.length);
