@@ -8,3 +8,4 @@ name = "mellon"
 path = "src/main.rs"
 
 [dependencies]
+rand = "0.10.5"

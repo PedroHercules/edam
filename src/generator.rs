@@ -1,3 +1,5 @@
+use rand::seq::IndexedRandom;
+
 pub const MIN_PASS_LENGTH: usize = 8;
 pub const MAX_PASS_LENGTH: usize = 16;
 
@@ -14,8 +16,10 @@ pub struct PasswordOptions {
     pub symbols: bool,
 }
 
+#[derive(Debug)]
 pub enum PasswordError {
     InvalidLength(usize),
+    EmptyCharset,
 }
 
 pub fn generate(options: PasswordOptions) -> Result<Vec<u8>, PasswordError> {
@@ -76,8 +80,30 @@ fn build_charset(options: &PasswordOptions) -> Vec<u8> {
     charset
 }
 
+fn generate_candidate(charset: &[u8], length: usize) -> Result<Vec<u8>, PasswordError> {
+    if charset.is_empty() {
+        return Err(PasswordError::EmptyCharset);
+    }
+
+    let mut rng = rand::rng();
+
+    let mut password: Vec<u8> = Vec::with_capacity(length);
+
+    for _ in 0..length {
+        let value = charset
+            .choose(&mut rng)
+            .ok_or(PasswordError::EmptyCharset)?;
+
+        password.push(*value);
+    }
+
+    Ok(password)
+}
+
 #[cfg(test)]
 mod tests {
+    use std::assert_matches;
+
     use super::*;
 
     #[test]
@@ -198,5 +224,39 @@ mod tests {
         assert!(options.uppercase);
         assert!(options.digits);
         assert!(options.symbols);
+    }
+
+    #[test]
+    fn should_generate_candidate_with_requested_length() {
+        let password =
+            generate_candidate(b"ABCDE", 8).expect("Expected a valid password candidate");
+        assert_eq!(password.len(), 8);
+    }
+
+    #[test]
+    fn should_only_contain_allowed_characters() {
+        let charset = b"abc123";
+        let password =
+            generate_candidate(charset, 16).expect("Expected a valid password candidate");
+
+        for byte in &password {
+            assert!(charset.contains(byte));
+        }
+    }
+
+    #[test]
+    fn should_return_error_when_charset_is_empty() {
+        let charset = b"";
+        let result = generate_candidate(charset, 16);
+
+        assert_matches!(result, Err(PasswordError::EmptyCharset));
+    }
+
+    #[test]
+    fn should_generate_candidate_with_single_character_charset() {
+        let charset = b"A";
+        let password = generate_candidate(charset, 8).expect("Expected a valid password candidate");
+
+        assert_eq!(password, b"AAAAAAAA");
     }
 }
