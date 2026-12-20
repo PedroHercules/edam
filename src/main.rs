@@ -1,7 +1,11 @@
 use std::process::ExitCode;
 
 use you_shall_not_pass::{
-    generator::{MAX_PASS_LENGTH, MIN_PASS_LENGTH, PasswordError, PasswordOptions, generate},
+    generator::{
+        MAX_PASS_LENGTH, MIN_PASS_LENGTH,
+        PasswordError::{self},
+        PasswordOptions, generate,
+    },
     terminal,
 };
 
@@ -14,16 +18,16 @@ fn main() -> ExitCode {
         symbols: true,
     };
 
-    match generate(&options) {
+    match generate(options) {
         Ok(charset) => {
             println!("{}", String::from_utf8_lossy(&charset));
 
             ExitCode::SUCCESS
         }
 
-        Err(PasswordError::InvalidLength) => {
+        Err(PasswordError::InvalidLength(length)) => {
             terminal::print_error(
-                &format!("invalid password length '{}'", options.length),
+                &format!("invalid password length '{length}'"),
                 &format!("expected between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters"),
             );
 

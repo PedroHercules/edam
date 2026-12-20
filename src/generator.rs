@@ -15,22 +15,38 @@ pub struct PasswordOptions {
 }
 
 pub enum PasswordError {
-    InvalidLength,
+    InvalidLength(usize),
 }
 
-pub fn generate(options: &PasswordOptions) -> Result<Vec<u8>, PasswordError> {
+pub fn generate(options: PasswordOptions) -> Result<Vec<u8>, PasswordError> {
     if !is_valid_length(options.length) {
-        return Err(PasswordError::InvalidLength);
+        return Err(PasswordError::InvalidLength(options.length));
     }
 
+    let options = resolve_options(options);
+
     println!("Genereting password with {} bits", options.length);
-    let charset = build_charset(options);
+    let charset = build_charset(&options);
 
     Ok(charset)
 }
 
 pub fn is_valid_length(length: usize) -> bool {
     length >= MIN_PASS_LENGTH && length <= MAX_PASS_LENGTH
+}
+
+fn resolve_options(options: PasswordOptions) -> PasswordOptions {
+    if options.lowercase || options.uppercase || options.digits || options.symbols {
+        return options;
+    }
+
+    PasswordOptions {
+        lowercase: true,
+        uppercase: true,
+        digits: true,
+        symbols: true,
+        ..options
+    }
 }
 
 fn build_charset(options: &PasswordOptions) -> Vec<u8> {
@@ -156,8 +172,9 @@ mod tests {
     }
 
     #[test]
-    fn should_return_empty() {
-        let charset = build_charset(&PasswordOptions {
+    fn should_return_all_options_if_not_provide_categories() {
+        let expected = [LOWERCASE, UPPERCASE, DIGITS, SYMBOLS].concat();
+        let options = resolve_options(PasswordOptions {
             length: 8,
             lowercase: false,
             uppercase: false,
@@ -165,6 +182,8 @@ mod tests {
             symbols: false,
         });
 
-        assert!(charset.is_empty());
+        let charset = build_charset(&options);
+
+        assert_eq!(charset, expected);
     }
 }
