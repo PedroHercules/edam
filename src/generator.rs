@@ -1,9 +1,5 @@
-const RED: &str = "\x1b[1;91m";
-const CYAN: &str = "\x1b[1;36m";
-const RESET: &str = "\x1b[0m";
-
-const MIN_PASS_LENGTH: usize = 8;
-const MAX_PASS_LENGTH: usize = 16;
+pub const MIN_PASS_LENGTH: usize = 8;
+pub const MAX_PASS_LENGTH: usize = 16;
 
 const LOWERCASE: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
 const UPPERCASE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -18,31 +14,19 @@ pub struct PasswordOptions {
     pub symbols: bool,
 }
 
-pub fn generate(options: &PasswordOptions) {
+pub enum PasswordError {
+    InvalidLength,
+}
+
+pub fn generate(options: &PasswordOptions) -> Result<Vec<u8>, PasswordError> {
     if !is_valid_length(options.length) {
-        eprintln!();
-        eprintln!("{RED}  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}");
-        eprintln!();
-        eprintln!("{RED}           YOU SHALL NOT PASS!{RESET}");
-        eprintln!();
-        eprintln!("{RED}  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{RESET}");
-        eprintln!();
-
-        eprintln!(
-            "  {RED}error:{RESET} invalid password length '{}'",
-            options.length
-        );
-
-        eprintln!(
-            "   {CYAN}help:{RESET} expected between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters"
-        );
-
-        eprintln!();
-        return;
+        return Err(PasswordError::InvalidLength);
     }
+
     println!("Genereting password with {} bits", options.length);
     let charset = build_charset(options);
-    println!("{}", String::from_utf8_lossy(&charset));
+
+    Ok(charset)
 }
 
 pub fn is_valid_length(length: usize) -> bool {
