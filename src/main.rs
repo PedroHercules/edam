@@ -1,6 +1,13 @@
-use you_shall_not_pass::generator;
+use you_shall_not_pass::generator::{PasswordOptions, generate};
 
 fn main() {
-    generator::is_valid_length(8);
-    generator::generate();
+    let options = PasswordOptions {
+        length: 8,
+        lowercase: true,
+        uppercase: true,
+        digits: true,
+        symbols: true,
+    };
+
+    generate(&options);
 }
