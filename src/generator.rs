@@ -172,8 +172,20 @@ mod tests {
     }
 
     #[test]
-    fn should_return_all_options_if_not_provide_categories() {
-        let expected = [LOWERCASE, UPPERCASE, DIGITS, SYMBOLS].concat();
+    fn should_return_empty() {
+        let charset = build_charset(&PasswordOptions {
+            length: 8,
+            lowercase: false,
+            uppercase: false,
+            digits: false,
+            symbols: false,
+        });
+
+        assert!(charset.is_empty());
+    }
+
+    #[test]
+    fn should_enable_all_categories_when_none_are_provided() {
         let options = resolve_options(PasswordOptions {
             length: 8,
             lowercase: false,
@@ -182,8 +194,9 @@ mod tests {
             symbols: false,
         });
 
-        let charset = build_charset(&options);
-
-        assert_eq!(charset, expected);
+        assert!(options.lowercase);
+        assert!(options.uppercase);
+        assert!(options.digits);
+        assert!(options.symbols);
     }
 }

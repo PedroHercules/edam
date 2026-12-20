@@ -12,9 +12,9 @@ use you_shall_not_pass::{
 fn main() -> ExitCode {
     let options = PasswordOptions {
         length: 8,
-        lowercase: true,
-        uppercase: true,
-        digits: true,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
         symbols: true,
     };
 
