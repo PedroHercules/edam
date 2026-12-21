@@ -32,11 +32,27 @@ pub fn generate(options: PasswordOptions) -> Result<Vec<u8>, PasswordError> {
     println!("Genereting password with {} bits", options.length);
     let charset = build_charset(&options);
 
+    let candidate = generate_candidate(&charset, options.length);
+
+    match candidate {
+        Ok(value) => {
+            println!("{value:?}");
+        }
+
+        Err(PasswordError::EmptyCharset) => {
+            println!("Vazio");
+        }
+
+        Err(PasswordError::InvalidLength(length)) => {
+            println!("Erro no tamanho {length}");
+        }
+    }
+
     Ok(charset)
 }
 
 pub fn is_valid_length(length: usize) -> bool {
-    length >= MIN_PASS_LENGTH && length <= MAX_PASS_LENGTH
+    (MIN_PASS_LENGTH..=MAX_PASS_LENGTH).contains(&length)
 }
 
 fn resolve_options(options: PasswordOptions) -> PasswordOptions {

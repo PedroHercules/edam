@@ -36,7 +36,7 @@ fn main() -> ExitCode {
 
         Err(PasswordError::EmptyCharset) => {
             terminal::print_error(
-                &format!("Empty charset"),
+                "Empty charset",
                 &format!("expected between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters"),
             );
 
