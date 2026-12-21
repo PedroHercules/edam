@@ -1,11 +1,11 @@
 [package]
-name = "you-shall-not-pass"
+name = "edam"
 version = "0.1.0"
 edition = "2024"
-
-[[bin]]
-name = "mellon"
-path = "src/main.rs"
+description = "EDAM (Ennyn Durin Aran Moria) — A security-focused password generator and encrypted vault."
+authors = ["Pedro Hércules de Sousa Dantas"]
+keywords = ["password", "generator", "security", "cli", "vault"]
+categories = ["command-line-utilities", "cryptography"]
 
 [dependencies]
 rand = "0.10.5"

@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use you_shall_not_pass::{
+use edam::{
     generator::{
         MAX_PASS_LENGTH, MIN_PASS_LENGTH,
         PasswordError::{self},
