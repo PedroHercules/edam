@@ -32,6 +32,7 @@ pub fn generate(options: PasswordOptions) -> Result<Vec<u8>, PasswordError> {
 
     loop {
         let candidate = generate_candidate(&charset, options.length)?;
+
         if matches_policy(&candidate, &options) {
             return Ok(candidate);
         }
