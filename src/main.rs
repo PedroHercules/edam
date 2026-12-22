@@ -19,8 +19,8 @@ fn main() -> ExitCode {
     };
 
     match generate(options) {
-        Ok(charset) => {
-            println!("{}", String::from_utf8_lossy(&charset));
+        Ok(password) => {
+            terminal::print_success(&password);
 
             ExitCode::SUCCESS
         }
