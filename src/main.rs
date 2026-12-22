@@ -1,24 +1,25 @@
+mod cli;
+
 use std::process::ExitCode;
 
+use clap::Parser;
+
+use cli::{Cli, Commands, ForgeArgs};
 use edam::{
-    generator::{
-        MAX_PASS_LENGTH, MIN_PASS_LENGTH,
-        PasswordError::{self},
-        PasswordOptions, generate,
-    },
+    generator::{MAX_PASS_LENGTH, MIN_PASS_LENGTH, PasswordError, generate},
     terminal,
 };
 
 fn main() -> ExitCode {
-    let options = PasswordOptions {
-        length: 10,
-        lowercase: true,
-        uppercase: true,
-        digits: true,
-        symbols: true,
-    };
+    let cli = Cli::parse();
 
-    match generate(options) {
+    match cli.command {
+        Commands::Forge(args) => handle_forge(args),
+    }
+}
+
+fn handle_forge(args: ForgeArgs) -> ExitCode {
+    match generate(args.into()) {
         Ok(password) => {
             terminal::print_success(&password);
 
@@ -36,8 +37,8 @@ fn main() -> ExitCode {
 
         Err(PasswordError::EmptyCharset) => {
             terminal::print_error(
-                "Empty charset",
-                &format!("expected between {MIN_PASS_LENGTH} and {MAX_PASS_LENGTH} characters"),
+                "empty character set",
+                "enable at least one character category",
             );
 
             ExitCode::from(2)

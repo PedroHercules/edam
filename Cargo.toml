@@ -8,4 +8,5 @@ keywords = ["password", "generator", "security", "cli", "vault"]
 categories = ["command-line-utilities", "cryptography"]
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
 rand = "0.10.5"
