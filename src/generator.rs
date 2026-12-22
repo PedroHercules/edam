@@ -28,27 +28,14 @@ pub fn generate(options: PasswordOptions) -> Result<Vec<u8>, PasswordError> {
     }
 
     let options = resolve_options(options);
-
-    println!("Genereting password with {} bits", options.length);
     let charset = build_charset(&options);
 
-    let candidate = generate_candidate(&charset, options.length);
-
-    match candidate {
-        Ok(value) => {
-            println!("{value:?}");
-        }
-
-        Err(PasswordError::EmptyCharset) => {
-            println!("Vazio");
-        }
-
-        Err(PasswordError::InvalidLength(length)) => {
-            println!("Erro no tamanho {length}");
+    loop {
+        let candidate = generate_candidate(&charset, options.length)?;
+        if matches_policy(&candidate, &options) {
+            return Ok(candidate);
         }
     }
-
-    Ok(charset)
 }
 
 pub fn is_valid_length(length: usize) -> bool {
@@ -114,6 +101,36 @@ fn generate_candidate(charset: &[u8], length: usize) -> Result<Vec<u8>, Password
     }
 
     Ok(password)
+}
+
+fn matches_policy(password: &[u8], options: &PasswordOptions) -> bool {
+    let mut categories: [(bool, &[u8]); 4] = [
+        (options.lowercase, LOWERCASE),
+        (options.uppercase, UPPERCASE),
+        (options.digits, DIGITS),
+        (options.symbols, SYMBOLS),
+    ];
+
+    for (enabled, category) in &mut categories {
+        if !*enabled {
+            continue;
+        }
+
+        let mut found = false;
+
+        for byte in password {
+            if category.contains(byte) {
+                found = true;
+                break;
+            }
+        }
+
+        if !found {
+            return false;
+        }
+    }
+
+    true
 }
 
 #[cfg(test)]
@@ -274,5 +291,90 @@ mod tests {
         let password = generate_candidate(charset, 8).expect("Expected a valid password candidate");
 
         assert_eq!(password, b"AAAAAAAA");
+    }
+
+    #[test]
+    fn should_match_lowercase_and_digits() {
+        let options = PasswordOptions {
+            length: 8,
+            lowercase: true,
+            uppercase: false,
+            digits: true,
+            symbols: false,
+        };
+
+        let password = b"teste123";
+
+        let is_valid = matches_policy(password, &options);
+
+        assert!(is_valid);
+    }
+
+    #[test]
+    fn should_match_all_required_categories() {
+        let options = PasswordOptions {
+            length: 9,
+            lowercase: true,
+            uppercase: true,
+            digits: true,
+            symbols: true,
+        };
+
+        let password = b"Teste123@";
+
+        let is_valid = matches_policy(password, &options);
+
+        assert!(is_valid);
+    }
+
+    #[test]
+    fn should_reject_password_without_lowercase() {
+        let options = PasswordOptions {
+            length: 9,
+            lowercase: true,
+            uppercase: true,
+            digits: true,
+            symbols: true,
+        };
+
+        let password = b"TESTE1234@";
+
+        let is_valid = matches_policy(password, &options);
+
+        assert!(!is_valid);
+    }
+
+    #[test]
+    fn should_reject_password_without_uppercase() {
+        let options = PasswordOptions {
+            length: 9,
+            lowercase: true,
+            uppercase: true,
+            digits: true,
+            symbols: true,
+        };
+
+        let password = b"TESTE1234@";
+
+        let is_valid = matches_policy(password, &options);
+
+        assert!(!is_valid);
+    }
+
+    #[test]
+    fn should_reject_password_without_symbols() {
+        let options = PasswordOptions {
+            length: 9,
+            lowercase: true,
+            uppercase: true,
+            digits: true,
+            symbols: true,
+        };
+
+        let password = b"Teste1234";
+
+        let is_valid = matches_policy(password, &options);
+
+        assert!(!is_valid);
     }
 }

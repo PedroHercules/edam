@@ -11,10 +11,10 @@ use edam::{
 
 fn main() -> ExitCode {
     let options = PasswordOptions {
-        length: 8,
-        lowercase: false,
-        uppercase: false,
-        digits: false,
+        length: 10,
+        lowercase: true,
+        uppercase: true,
+        digits: true,
         symbols: true,
     };
 
